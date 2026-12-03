@@ -1,0 +1,28 @@
+# python 
+__pycache__/
+*.pyc
+.venv/
+
+# Datasets (keep the folder and eny code in it)
+data/*
+!data/.gitkeep
+!data/*.py
+
+# Model weights and large binaries
+checkpoints/
+*.pt
+*.pth
+*.bin
+*.npy
+
+# logs and secrets
+logs/
+wandb/
+.env
+
+# word and pdf documents. 
+*.docx
+*.pdf
+
+# macOS
+.DS_Store
