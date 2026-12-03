@@ -26,3 +26,9 @@ wandb/
 
 # macOS
 .DS_Store
+
+# jupyter-lab ipycheckponts
+.ipynb_checkpoints/
+
+# ignore untitled .ipynb files
+Untitled*.ipynb

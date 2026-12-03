@@ -1,0 +1,5 @@
+datasets == 5.2.0
+torch == 2.14.1
+numpy == 2.5.5
+tensorboard == 2.22.0
+pytest == 9.2.0
