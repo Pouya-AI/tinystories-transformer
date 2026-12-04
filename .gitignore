@@ -3,6 +3,9 @@ __pycache__/
 *.pyc
 .venv/
 
+# vscode
+.vscode/
+
 # Datasets (keep the folder and eny code in it)
 data/*
 !data/.gitkeep
@@ -14,6 +17,9 @@ checkpoints/
 *.pth
 *.bin
 *.npy
+
+# jupyter notebooks
+*.ipynb
 
 # logs and secrets
 logs/
@@ -30,8 +36,8 @@ wandb/
 # jupyter-lab ipycheckponts
 .ipynb_checkpoints/
 
-# ignore untitled .ipynb files
-Untitled*.ipynb
+# ignore .ipynb files (they are for experiments)
+.ipynb
 
 # tensorboard logs
 runs/
