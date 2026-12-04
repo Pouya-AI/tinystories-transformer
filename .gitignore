@@ -32,3 +32,6 @@ wandb/
 
 # ignore untitled .ipynb files
 Untitled*.ipynb
+
+# tensorboard logs
+runs/
