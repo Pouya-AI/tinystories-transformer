@@ -19,7 +19,7 @@ checkpoints/
 *.npy
 
 # jupyter notebooks
-*.ipynb
+# *.ipynb
 
 # logs and secrets
 logs/
@@ -36,8 +36,6 @@ wandb/
 # jupyter-lab ipycheckponts
 .ipynb_checkpoints/
 
-# ignore .ipynb files (they are for experiments)
-.ipynb
 
 # tensorboard logs
 runs/
