@@ -1,3 +1,6 @@
+data:
+    seed: 42
+    test_size: 0.5
 seed: 42
 n_layer: 4
 d_model: 128
