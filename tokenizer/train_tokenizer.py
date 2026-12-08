@@ -2,7 +2,8 @@
 from datasets import load_from_disk
 import numpy as np
 from collections import Counter, defaultdict
-import re
+# import re
+import regex as re
 from IPython.display import clear_output
 import time
 import yaml
@@ -18,16 +19,18 @@ def get_pair_counts(ids):
 	return Counter(list(zip(ids[:-1],ids[1:])))
 
 def get_chunks(text):
-    with tqdm(total=len(text), desc="Finding chunks", unit="char") as pbar:
-        def generate():
-            for i, m in enumerate(re.finditer(r" ?\S+|\s+", text)):
-                if i % 1_000_000 == 0:
-                    pbar.update(m.end() - pbar.n)
-                yield m.group()
+	pattern = re.compile(
+		r"""'(?i:[sdmt]|ll|ve|re)|[^\r\n\p{L}\p{N}]?+\p{L}+|\p{N}{1,3}| ?[^\s\p{L}\p{N}]++[\r\n]*|\s*[\r\n]|\s+(?!\S)|\s+""")
+	with tqdm(total=len(text), desc="Finding chunks", unit="char") as pbar:
+		def generate():
+			for i, m in enumerate(pattern.finditer(text)):
+				if i % 1_000_000 == 0:
+					pbar.update(m.end() - pbar.n)
+				yield m.group()
 
-            pbar.update(len(text) - pbar.n)
+			pbar.update(len(text) - pbar.n)
 
-        return Counter(generate())
+		return Counter(generate())
     
 
 def merge_pair(tokens, pair, new_id):

@@ -19,7 +19,7 @@ checkpoints/
 *.npy
 
 # jupyter notebooks
-# *.ipynb
+*.ipynb
 
 # logs and secrets
 logs/

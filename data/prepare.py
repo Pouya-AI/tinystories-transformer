@@ -25,7 +25,6 @@ def drop_empties(dataset):
 	
 	return dataset
 
-
 def word_count(dataset):
 	for key in dataset.keys():
 		if 'num_words' in dataset[key].column_names:
@@ -84,4 +83,3 @@ def main():
 if __name__ == "__main__":
     main()
 # %%
-
