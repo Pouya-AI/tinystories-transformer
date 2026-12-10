@@ -18,20 +18,35 @@ def text_to_bytes(text):
 def get_pair_counts(ids):
 	return Counter(list(zip(ids[:-1],ids[1:])))
 
+# def get_chunks(text):
+# 	pattern = re.compile(
+# 		r"""'(?i:[sdmt]|ll|ve|re)|[^\r\n\p{L}\p{N}]?+\p{L}+|\p{N}{1,3}| ?[^\s\p{L}\p{N}]++[\r\n]*|\s*[\r\n]|\s+(?!\S)|\s+"""
+# 		)
+# 	with tqdm(total=len(text), desc="Finding chunks", unit="char") as pbar:
+# 		def generate():
+# 			for i, m in enumerate(pattern.finditer(text)):
+# 				if i % 1_000_000 == 0:
+# 					pbar.update(m.end() - pbar.n)
+# 				yield m.group()
+
+# 			pbar.update(len(text) - pbar.n)
+
+# 		return Counter(generate())
+
+
 def get_chunks(text):
 	pattern = re.compile(
-		r"""'(?i:[sdmt]|ll|ve|re)|[^\r\n\p{L}\p{N}]?+\p{L}+|\p{N}{1,3}| ?[^\s\p{L}\p{N}]++[\r\n]*|\s*[\r\n]|\s+(?!\S)|\s+""")
+		r"""'(?i:[sdmt]|ll|ve|re)|[^\r\n\p{L}\p{N}]?+\p{L}+|\p{N}{1,3}| ?[^\s\p{L}\p{N}]++[\r\n]*|\s*[\r\n]|\s+(?!\S)|\s+"""
+		)
 	with tqdm(total=len(text), desc="Finding chunks", unit="char") as pbar:
 		def generate():
-			for i, m in enumerate(pattern.finditer(text)):
-				if i % 1_000_000 == 0:
-					pbar.update(m.end() - pbar.n)
-				yield m.group()
-
-			pbar.update(len(text) - pbar.n)
+			for i,story in enumerate(text):
+				for m in pattern.finditer(story):
+					yield m.group()
+				
+				pbar.update(i - pbar.n)
 
 		return Counter(generate())
-    
 
 def merge_pair(tokens, pair, new_id):
     text = " ".join(map(str, tokens))
@@ -156,7 +171,7 @@ def train_fast_pro(text,configs=None):
 	
 	merges = {}
 	vocab: dict[int, bytes] = {i: bytes([i]) for i in range(256)}
-	vocab[256] = '<|endoftoken|>'.encode()
+	vocab[256] = '<|endoftext|>'.encode()
 	new_id = 257
 
 	# print('find chunks',flush=True)
@@ -234,8 +249,8 @@ def train_fast_pro(text,configs=None):
 def main():
 	configs = yaml.safe_load(open('configs/debug.yaml'))
 	dataset = load_from_disk('data/processed/')
-	text = ' '.join(dataset['train']['text'])
-	vocab, merges = train_fast_pro(text,configs)
+	# text = ' '.join(dataset['train']['text'])
+	vocab, merges = train_fast_pro(dataset['train']['text'],configs)
 	
 	with open("tokenizer/vocab.pkl",'wb') as f:
 		pickle.dump(vocab,f)
