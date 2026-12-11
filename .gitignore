@@ -39,3 +39,6 @@ wandb/
 
 # tensorboard logs
 runs/
+
+# tokenized datasets
+*.bin
