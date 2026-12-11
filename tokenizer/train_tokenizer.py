@@ -34,10 +34,15 @@ def get_pair_counts(ids):
 # 		return Counter(generate())
 
 
-def get_chunks(text):
+def get_chunks(text,cfgs):
+	# pattern = re.compile(
+	# 	r"""'(?i:[sdmt]|ll|ve|re)|[^\r\n\p{L}\p{N}]?+\p{L}+|\p{N}{1,3}| ?[^\s\p{L}\p{N}]++[\r\n]*|\s*[\r\n]|\s+(?!\S)|\s+"""
+	# 	)
+
 	pattern = re.compile(
-		r"""'(?i:[sdmt]|ll|ve|re)|[^\r\n\p{L}\p{N}]?+\p{L}+|\p{N}{1,3}| ?[^\s\p{L}\p{N}]++[\r\n]*|\s*[\r\n]|\s+(?!\S)|\s+"""
-		)
+			cfgs['tokenizer']['re_pattern']
+			)
+	
 	with tqdm(total=len(text), desc="Finding chunks", unit="char") as pbar:
 		def generate():
 			for i,story in enumerate(text):
@@ -142,7 +147,7 @@ def train_fast(text,vocab_size):
 					counts[p] -= c*freq
 
 					if counts[p] == 0:
-					    del counts[p]
+						del counts[p]
 	
 				for p, c in get_pair_counts(merged).items():
 					counts[p] += c*freq
@@ -161,12 +166,10 @@ def train_fast(text,vocab_size):
 	
 	return vocab,merges
 # %% train fast pro
-def train_fast_pro(text,configs=None):
-	if configs:
-		vocab_size = configs['tokenizer']['vocab_size']
-	else:
-		vocab_size=8000
-		
+def train_fast_pro(text,cfgs):
+	
+	vocab_size = cfgs['tokenizer']['vocab_size']
+	
 	print('initialising training',flush=True)
 	
 	merges = {}
@@ -188,7 +191,7 @@ def train_fast_pro(text,configs=None):
 	# t1 = time.time()
 	# print(f'Finding chunks time: {t1-t0}')
 	
-	chunks = get_chunks(text)
+	chunks = get_chunks(text,cfgs)
 	
 	chunk_count = Counter({
 		tuple(text_to_bytes(word)): freq
