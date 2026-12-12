@@ -13,25 +13,23 @@ def random_samples(dataset,n_samples=3,label='train'):
 
 
 def drop_empties(dataset):
-	
-	empties = {'train':[], 'validation':[]}
-	
-	for key in empties.keys():
-		dataset_temp = dataset[key]
-		for i in range(len(dataset_temp)):
-			if len(dataset_temp[i]['text'].split()) == 0:
-				empties[key].append(i)
-		dataset[key] = dataset_temp.select([i for i in range(len(dataset_temp)) if i not in empties[key]])
-	
-	return dataset
+    return dataset.filter(
+        lambda b: [bool(t.strip()) for t in b["text"]],
+        batched=True,
+        batch_size=10000,
+        num_proc=18
+    )
 
 def word_count(dataset):
-	for key in dataset.keys():
-		if 'num_words' in dataset[key].column_names:
-			print(f'num_words already exist in dataset {key}')
-		else:
-			dataset[key] = dataset[key].add_column('num_words',[len(sample.split()) for sample in dataset[key]['text']])
-	return dataset
+    for key, ds in dataset.items():
+        if "num_words" not in ds.column_names:
+            dataset[key] = ds.map(
+                lambda b: {"num_words": [len(t.split()) for t in b["text"]]},
+                batched=True,
+                batch_size=10000,
+                num_proc=18
+            )
+    return dataset
 
 def describe_dist(a, save=False):
     a = np.asarray(a)
@@ -60,24 +58,41 @@ def dedup(split, col="text"):
 
 def remove_val_overlap(dataset, col="text"):
     val = set(dataset["validation"][col])
-    keep = [i for i, t in enumerate(dataset["train"][col]) if t not in val]
-    dataset["train"] = dataset["train"].select(keep)
+
+    dataset["train"] = dataset["train"].filter(
+        lambda b: [t not in val for t in b[col]],
+        batched=True,
+        batch_size=10000,
+        num_proc=18
+    )
+
     return dataset
 #%%
 def main():
-    cfg = yaml.safe_load(open("configs/debug.yaml"))
-    dataset = load_from_disk("data/raw") 
+	cfg = yaml.safe_load(open("configs/debug.yaml"))
+	print('load from disk')
+	dataset = load_from_disk("data/raw") 
 
-    dataset = clean_column(dataset, "text", clean_whitespace)
-    dataset = drop_empties(dataset)
-    dataset = DatasetDict({k: dedup(v) for k, v in dataset.items()})
-    dataset = remove_val_overlap(dataset)
-    dataset = word_count(dataset)
-    print(describe_dist(dataset["train"]["num_words"], save=True))
-
-    s = dataset["validation"].train_test_split(test_size=0.5, seed=cfg["data"]["seed"])
-    dataset["validation"], dataset["test"] = s["train"], s["test"]
-    dataset.save_to_disk("data/processed")
+	print('clean column')
+	dataset = clean_column(dataset, "text", clean_whitespace)	
+	print('filter')
+	dataset = dataset.filter(
+		lambda x: x["text"].isascii(),
+		num_proc=18
+	)
+	print('drop empties')
+	dataset = drop_empties(dataset)
+	dataset = DatasetDict({k: dedup(v) for k, v in dataset.items()})
+	print('delete val overlap')
+	dataset = remove_val_overlap(dataset)
+	print('word count')
+	dataset = word_count(dataset)
+	print(describe_dist(dataset["train"]["num_words"], save=True))
+	print('split validation test')
+	s = dataset["validation"].train_test_split(test_size=0.5, seed=cfg["data"]["seed"])
+	dataset["validation"], dataset["test"] = s["train"], s["test"]
+	print('saving')
+	dataset.save_to_disk("data/processed")
 
 #%%
 if __name__ == "__main__":

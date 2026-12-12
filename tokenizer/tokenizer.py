@@ -1,4 +1,4 @@
-from utils import *
+from tokenizer.utils import *
 import pickle
 import yaml
 import regex as re
