@@ -1,0 +1,35 @@
+Transformer from Scratch — TinyStories / PyTorch
+
+01. Dataset preprocessing ✅
+    Cleaning, splitting and filtering
+    Status: Completed
+
+02. BPE tokenizer ✅
+    Training, encoding and decoding
+    Status: Completed
+
+03. Tokenized dataset ✅
+    Storing token IDs
+    Status: Completed
+
+04. Training data pipeline
+    Context windows, input-target pairs, DataLoader
+    Status: Next step
+
+05. Embeddings
+    Token and positional embeddings
+
+06. Causal self-attention
+    Multi-head attention and causal masking
+
+07. Transformer block
+    Layer normalization, MLP and residual connections
+
+08. GPT model
+    Stacking blocks and output projection
+
+09. Training loop
+    Loss, AdamW, scheduler and checkpoints
+
+10. Text generation
+    Temperature, top-k and top-p sampling
