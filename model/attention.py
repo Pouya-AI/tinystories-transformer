@@ -2,11 +2,11 @@ import torch
 import torch.nn as nn
 
 class Attention(nn.Module):
-	def __init__(self,dim=128):
+	def __init__(self,d_model=128):
 		super().__init__()
 
-		self.scale = dim ** -0.5
-		self.qkv = nn.Linear(dim,3*dim)
+		self.scale = d_model ** -0.5
+		self.qkv = nn.Linear(d_model,3*d_model)
 		
 	def forward(self,x):
 
@@ -24,17 +24,17 @@ class Attention(nn.Module):
 
 
 class MultiHeadAttention(nn.Module):
-	def __init__(self,dim=128,n_heads=4,context_length=256,dropout_value=0.1):
+	def __init__(self,d_model=128,n_heads=4,context_length=256,dropout_value=0.1):
 		super().__init__()
 
-		assert dim % n_heads == 0
+		assert d_model % n_heads == 0
 
-		self.qkv_linear = nn.Linear(dim,3*dim)
-		self.out_linear = nn.Linear(dim,dim)
+		self.qkv_linear = nn.Linear(d_model,3*d_model)
+		self.out_linear = nn.Linear(d_model,d_model)
 		self.dropout = nn.Dropout(dropout_value)
 
 		self.n_heads = n_heads
-		self.scale = (dim//n_heads) ** -0.5
+		self.scale = (d_model//n_heads) ** -0.5
 
 		self.register_buffer(
 			'mask',
