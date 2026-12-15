@@ -19,13 +19,24 @@ class GPT(nn.Module):
 			for _ in range(n_layers)
 		])
 
-		self.dropout = nn.Dropout(dropout_value)
-		self.head = nn.Linear(d_model,vocab_size)
+		self.ln_final = nn.LayerNorm(d_model)
+		self.head = nn.Linear(d_model,vocab_size,bias=False)
+		self.head.weight = self.embedding.token_embedding.weight
 
+		self.apply(self._init_weights)
+		
+	def _init_weights(self, module):
+		if isinstance(module, (nn.Linear, nn.Embedding)):
+			nn.init.normal_(module.weight, mean=0.0, std=0.02)
+
+			if isinstance(module, nn.Linear) and module.bias is not None:
+				nn.init.zeros_(module.bias)
+	
 	def forward(self,x):
 
 		x = self.embedding(x)
 		x = self.blocks(x)
-		x = self.dropout(x)
+		x = self.ln_final(x)
 
 		return self.head(x)
+	
