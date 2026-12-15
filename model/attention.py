@@ -2,21 +2,61 @@ import torch
 import torch.nn as nn
 
 class Attention(nn.Module):
-    def __init__(self, dim=128):
-        super().__init__()
+	def __init__(self,dim=128):
+		super().__init__()
 
-        self.scale = dim ** -0.5
-        self.qkv = nn.Linear(dim, 3 * dim)
+		self.scale = dim ** -0.5
+		self.qkv = nn.Linear(dim,3*dim)
+		
+	def forward(self,x):
 
-    def forward(self, x):
-        q, k, v = self.qkv(x).chunk(3, dim=-1)
+		q,k,v = self.qkv(x).chunk(3,dim=-1)
+		
+		T = x.size(1)
+		mask = torch.ones((T,T),dtype=torch.bool,device=x.device).tril()
+		scores = (q @ k.transpose(-2,-1)) * self.scale
+		scores = scores.masked_fill(~mask,float('-inf'))
+		
+		weights = torch.softmax(scores,dim=-1)
+		
+		return weights@v
 
-        scores = (q @ k.transpose(-2, -1)) * self.scale
 
-        T = x.size(1)
-        mask = torch.ones(T, T, device=x.device, dtype=torch.bool).tril()
 
-        scores = scores.masked_fill(~mask, float("-inf"))
-        weights = scores.softmax(dim=-1)
+class MultiHeadAttention(nn.Module):
+	def __init__(self,dim=128,n_heads=4,context_length=256):
+		super().__init__()
 
-        return weights @ v
+		assert dim % n_heads == 0
+
+		self.qkv_linear = nn.Linear(dim,3*dim)
+		self.out_linear = nn.Linear(dim,dim)
+		self.dropout = nn.Dropout(0.1)
+
+		self.n_heads = n_heads
+		self.scale = (dim//n_heads) ** -0.5
+
+		self.register_buffer(
+			'mask',
+			torch.ones(context_length, context_length, dtype=torch.bool).tril(),
+			persistent=False
+		)
+
+
+	def forward(self,x):
+
+		B, T, C = x.shape
+		
+		q,k,v = self.qkv_linear(x).chunk(3,dim=-1)
+		q = q.reshape(B, T, self.n_heads, -1).transpose(1,2)
+		k = k.reshape(B, T, self.n_heads, -1).transpose(1,2)
+		v = v.reshape(B, T, self.n_heads, -1).transpose(1,2)
+		
+		scores = (q @ k.transpose(-2,-1)) * self.scale
+		scores = scores.masked_fill(~self.mask[:T, :T],float('-inf'))
+		weights = self.dropout(scores.softmax(dim=-1))
+		
+		attention = weights @ v
+		attention = attention.transpose(1,2).flatten(-2)
+
+		return self.out_linear(attention)
