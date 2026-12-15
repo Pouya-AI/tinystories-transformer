@@ -24,14 +24,14 @@ class Attention(nn.Module):
 
 
 class MultiHeadAttention(nn.Module):
-	def __init__(self,dim=128,n_heads=4,context_length=256):
+	def __init__(self,dim=128,n_heads=4,context_length=256,dropout_value=0.1):
 		super().__init__()
 
 		assert dim % n_heads == 0
 
 		self.qkv_linear = nn.Linear(dim,3*dim)
 		self.out_linear = nn.Linear(dim,dim)
-		self.dropout = nn.Dropout(0.1)
+		self.dropout = nn.Dropout(dropout_value)
 
 		self.n_heads = n_heads
 		self.scale = (dim//n_heads) ** -0.5
